@@ -60,10 +60,18 @@ import {
   Save,
   RefreshCw,
   Sliders,
-  Database
+  Database,
+  Folder
 } from 'lucide-react';
 
 // --- Types ---
+
+interface MeetingRoom {
+  id: string;
+  roomNumber: string;
+  name: string;
+  recordingCount: number;
+}
 
 interface TranscriptSegment {
   id: number;
@@ -110,101 +118,6 @@ interface Recording {
   initiator: string;
   type: string;
 }
-
-// --- Mock Data ---
-
-const MOCK_TRANSCRIPT_CN: TranscriptSegment[] = [
-  { id: 1, time: 0, speaker: "南昌会场 (发言人1)", text: "好的，今天我们主要讨论下个季度的产品迭代计划。首先请产品部门介绍一下目前的进展和规划。" },
-  { id: 2, time: 15, speaker: "南昌会场 (发言人2)", text: "谢谢。根据上次用户调研的结果，我们计划在下一个版本中重点优化以下三个功能模块：第一是搜索体验优化，第二是会议纪要的自动生成，第三是引入AI助手功能。" },
-  { id: 3, time: 42, speaker: "上海会场 (发言人1)", text: "关于搜索体验优化，我们设计团队已经完成了初步的交互设计。主要改进了搜索结果的展示方式，增加了上下文预览功能，让用户可以更快地定位到相关内容。" },
-  { id: 4, time: 75, speaker: "上海会场 (发言人2)", text: "从技术实现角度，搜索优化需要我们重构现有的索引结构，预计需要两周时间完成。会议纪要自动生成依赖于我们正在集成的NLP服务，目前已经完成了70%。" },
-  { id: 5, time: 105, speaker: "南昌会场 (发言人1)", text: "好的，那AI助手功能的开发进度如何？这是客户反馈中呼声最高的需求。" },
-  { id: 6, time: 120, speaker: "南昌会场 (发言人2)", text: "AI助手目前处于原型验证阶段。我们需要更多的数据来训练模型，以确保它能准确理解用户的指令。" },
-  { id: 7, time: 140, speaker: "上海会场 (发言人1)", text: "界面上我们考虑使用悬浮窗的形式，这样用户在观看视频时可以随时唤起助手，而不会遮挡主要内容。" },
-];
-
-const MOCK_MINUTES_CN: MeetingMinutes = {
-  summary: "本次会议制定了下一季度产品迭代计划，重点关注三个功能模块：搜索体验优化、会议纪要自动生成和AI助手功能。设计团队已完成搜索优化的交互设计，开发团队预计两周完成索引重构。NLP服务集成已完成70%，AI助手功能是客户关注重点。",
-  keywords: ["产品迭代", "搜索优化", "会议纪要", "AI助手", "NLP服务"],
-  todos: [
-    { assignee: "上海会场 (发言人2)", text: "完成索引重构", deadline: "明天截止" },
-    { assignee: "南昌会场 (发言人2)", text: "整理AI助手功能需求文档", deadline: "3天后截止" },
-    { assignee: "上海会场 (发言人1)", text: "完成AI助手交互设计", deadline: "本周五前" }
-  ],
-  topics: [
-    { time: 0, title: "会议开场与议程介绍", description: "主持人介绍本次会议的背景，旨在启动2025年度产品规划。会议将围绕过去一年的复盘、核心战略方向确定以及各部门预研任务分配三个主要议题展开。" },
-    { time: 15, title: "产品迭代计划概述", description: "详细阐述了下一版本的重点优化方向。基于用户调研，团队一致决定聚焦于搜索体验优化、会议纪要自动生成及AI助手引入。这些改进旨在解决用户反馈中最紧迫的痛点。" },
-    { time: 42, title: "搜索体验优化讨论", description: "展示了搜索优化的交互稿，强调了上下文预览的重要性。开发团队评估了技术难度，指出需要重构索引结构以支持新特性。" },
-    { time: 105, title: "AI助手功能开发进度", description: "讨论了AI助手的原型验证情况及界面交互方案。团队一致认为需要更多数据支持模型训练。" }
-  ]
-};
-
-const MOCK_CHAPTERS: Chapter[] = [
-    { time: 0, title: "会议开场与议程介绍", description: "主持人介绍背景及主要议题", thumbnail: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=300&q=80" },
-    { time: 15, title: "产品迭代计划概述", description: "重点优化方向阐述", thumbnail: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=300&q=80" },
-    { time: 42, title: "搜索体验优化讨论", description: "交互稿展示与技术评估", thumbnail: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=300&q=80" },
-    { time: 105, title: "会议纪要功能开发进度", description: "NLP服务集成进度汇报", thumbnail: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=300&q=80" }
-  ];
-
-const MOCK_PARTICIPANTS: Participant[] = [
-  { name: "南昌会场 (发言人1)", role: "主持人", avatar: "" },
-  { name: "南昌会场 (发言人2)", role: "主讲人", avatar: "" },
-  { name: "上海会场 (发言人1)", role: "参会人", avatar: "" },
-  { name: "上海会场 (发言人2)", role: "参会人", avatar: "" },
-  { name: "北京会场 (发言人1)", role: "参会人", avatar: "" },
-  { name: "广州会场 (发言人1)", role: "参会人", avatar: "" },
-];
-
-const MOCK_RECORDINGS: Recording[] = [
-  {
-    id: "rec_001",
-    title: "产品迭代规划会议",
-    date: "2023-06-15",
-    duration: "01:26:00",
-    durationSec: 5160,
-    participantCount: 6,
-    participants: MOCK_PARTICIPANTS,
-    size: "450 MB",
-    status: "Completed",
-    thumbnail: "https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=80",
-    videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4",
-    transcript: MOCK_TRANSCRIPT_CN,
-    minutes: MOCK_MINUTES_CN,
-    chapters: MOCK_CHAPTERS,
-    initiator: "南昌会场 (发言人1)",
-    type: "部门例会"
-  },
-  {
-    id: "rec_002",
-    title: "Marketing Weekly Sync",
-    date: "2023-10-23",
-    duration: "00:45:12",
-    durationSec: 2712,
-    participantCount: 4,
-    participants: MOCK_PARTICIPANTS.slice(0, 4),
-    size: "320 MB",
-    status: "Completed",
-    thumbnail: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=80",
-    videoUrl: "",
-    initiator: "上海会场 (发言人1)",
-    type: "周会"
-  },
-  {
-    id: "rec_003",
-    title: "Client Requirements Discovery",
-    date: "2023-10-22",
-    duration: "01:30:00",
-    durationSec: 5400,
-    participantCount: 5,
-    participants: MOCK_PARTICIPANTS.slice(0, 3),
-    size: "800 MB",
-    status: "Transcribing",
-    thumbnail: "https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=80",
-    videoUrl: "",
-    initiator: "南昌会场 (发言人2)",
-    type: "客户会议"
-  }
-];
 
 // --- Components ---
 
@@ -522,15 +435,43 @@ const SpeakerTimeline = ({
 
 const RecordingsList = ({ onSelectRecording }: { onSelectRecording: (rec: Recording) => void }) => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('grid');
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [selectedForShare, setSelectedForShare] = useState<Recording | undefined>();
+  const [recordings, setRecordings] = useState<Recording[]>([]);
+  const [rooms, setRooms] = useState<MeetingRoom[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const filtered = MOCK_RECORDINGS.filter(r => 
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const url = selectedRoomId ? `/api/recordings?roomId=${selectedRoomId}` : '/api/recordings';
+        const [recRes, roomRes] = await Promise.all([
+          fetch(url),
+          fetch('/api/rooms')
+        ]);
+        const recData = await recRes.json();
+        const roomData = await roomRes.json();
+        setRecordings(recData);
+        setRooms(roomData);
+      } catch (error) {
+        console.error("Error fetching data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, [selectedRoomId]);
+
+  const filtered = recordings.filter(r => 
     r.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
     r.participants.some(p => p.name.toLowerCase().includes(searchTerm.toLowerCase()))
   );
+
+  const selectedRoom = rooms.find(r => r.id === selectedRoomId);
 
   const openShare = (e: React.MouseEvent, rec: Recording) => {
       e.stopPropagation();
@@ -538,14 +479,47 @@ const RecordingsList = ({ onSelectRecording }: { onSelectRecording: (rec: Record
       setIsShareOpen(true);
   }
 
+  if (loading) {
+    return (
+      <div className="flex-1 flex items-center justify-center bg-gray-50">
+        <div className="flex flex-col items-center">
+          <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mb-4" />
+          <p className="text-gray-500">正在加载数据...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-gray-50 h-full animate-fade-in">
       <UploadModal isOpen={isUploadOpen} onClose={() => setIsUploadOpen(false)} />
       <ShareModal isOpen={isShareOpen} onClose={() => setIsShareOpen(false)} recording={selectedForShare} />
 
-      <div className="p-8 pb-4">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">录像管理</h1>
-        <p className="text-gray-500">统一管理所有会议录像文件，进行智能分析与检索。</p>
+      <div className="p-8 pb-4 flex justify-between items-end">
+        <div>
+            <div className="flex items-center space-x-2 mb-2">
+                <h1 className="text-2xl font-bold text-gray-900">录像管理</h1>
+                {selectedRoomId && (
+                    <>
+                        <ChevronRight className="w-5 h-5 text-gray-400" />
+                        <span className="text-2xl font-bold text-blue-600">会议室 {selectedRoom?.roomNumber}</span>
+                    </>
+                )}
+            </div>
+            <p className="text-gray-500">
+                {selectedRoomId 
+                    ? `查看 ${selectedRoom?.name} 下的所有会议录像。` 
+                    : "按会议室分类管理所有会议录像文件，进行智能分析与检索。"}
+            </p>
+        </div>
+        {selectedRoomId && (
+            <button 
+                onClick={() => setSelectedRoomId(null)}
+                className="flex items-center px-4 py-2 bg-white border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 shadow-sm"
+            >
+                <ArrowLeft className="w-4 h-4 mr-2" /> 返回文件夹
+            </button>
+        )}
       </div>
 
       {/* Filters & Actions */}
@@ -598,133 +572,156 @@ const RecordingsList = ({ onSelectRecording }: { onSelectRecording: (rec: Record
 
       {/* Content Area */}
       <div className="flex-1 overflow-auto px-8 pb-8">
-        {viewMode === 'list' ? (
-             <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-                <table className="min-w-full divide-y divide-gray-200">
-                  <thead className="bg-gray-50">
-                    <tr>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">会议信息</th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">日期 & 时长</th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">参会人</th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">大小</th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
-                      <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody className="bg-white divide-y divide-gray-200">
-                    {filtered.map((rec) => (
-                      <tr 
-                        key={rec.id} 
-                        className="hover:bg-gray-50 transition-colors group cursor-pointer"
-                        onClick={() => rec.status === 'Completed' ? onSelectRecording(rec) : null}
-                      >
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex items-center">
-                            <div className="flex-shrink-0 h-10 w-16 relative rounded bg-gray-200 overflow-hidden border border-gray-300">
-                                 {rec.thumbnail ? (
-                                     <img src={rec.thumbnail} alt="" className="h-full w-full object-cover" />
-                                 ) : (
-                                     <div className="flex items-center justify-center h-full w-full bg-gray-100">
-                                         <Video className="w-4 h-4 text-gray-400" />
-                                     </div>
-                                 )}
-                                 <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 flex items-center justify-center transition-all">
-                                     <Play className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 drop-shadow-md" fill="currentColor" />
-                                 </div>
-                            </div>
-                            <div className="ml-4">
-                              <div className="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors">{rec.title}</div>
-                              <div className="text-xs text-gray-500">ID: {rec.id}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-gray-900">{rec.date}</div>
-                          <div className="text-xs text-gray-500 flex items-center mt-1">
-                              <Clock className="w-3 h-3 mr-1" /> {rec.duration}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="flex -space-x-2 overflow-hidden">
-                            {rec.participants.slice(0, 3).map((p, i) => (
-                                 <div key={i} className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-blue-100 flex items-center justify-center overflow-hidden">
-                                     {p.avatar ? <img src={p.avatar} className="w-full h-full object-cover"/> : <span className="text-[10px] font-bold text-blue-600">{p.name.charAt(0)}</span>}
-                                 </div>
-                            ))}
-                            {rec.participants.length > 3 && (
-                                <div className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-gray-100 flex items-center justify-center text-xs font-medium text-gray-500">
-                                    +{rec.participants.length - 3}
-                                </div>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                          {rec.size}
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap">
-                          <Badge status={rec.status} />
-                        </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <button onClick={(e) => openShare(e, rec)} className="text-gray-400 hover:text-blue-600 mx-2" title="分享"><Share2 className="w-4 h-4" /></button>
-                          <button className="text-gray-400 hover:text-red-600 mx-2" title="删除"><Trash2 className="w-4 h-4" /></button>
-                          <button className="text-gray-400 hover:text-gray-800 mx-2"><MoreVertical className="w-4 h-4" /></button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-             </div>
-        ) : (
+        {!selectedRoomId ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filtered.map((rec) => (
+                {rooms.map((room) => (
                     <div 
-                        key={rec.id} 
-                        className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-all cursor-pointer group flex flex-col"
-                        onClick={() => rec.status === 'Completed' ? onSelectRecording(rec) : null}
+                        key={room.id}
+                        onClick={() => setSelectedRoomId(room.id)}
+                        className="bg-white p-6 rounded-xl border border-gray-200 hover:shadow-lg transition-all cursor-pointer group flex flex-col items-center text-center"
                     >
-                        {/* Thumbnail */}
-                        <div className="aspect-video bg-gray-200 relative overflow-hidden">
-                             {rec.thumbnail ? (
-                                 <img src={rec.thumbnail} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                             ) : (
-                                 <div className="w-full h-full flex items-center justify-center bg-gray-100"><Video className="w-10 h-10 text-gray-400"/></div>
-                             )}
-                             <div className="absolute top-2 right-2 px-2 py-0.5 bg-black/60 text-white text-xs rounded backdrop-blur-sm">
-                                 {rec.duration}
-                             </div>
-                             <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                                 <Play className="w-10 h-10 text-white opacity-0 group-hover:opacity-100 drop-shadow-xl transition-opacity transform scale-90 group-hover:scale-100" fill="currentColor" />
-                             </div>
+                        <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                            <Folder className="w-8 h-8 text-blue-600 fill-blue-100" />
                         </div>
-                        
-                        {/* Content */}
-                        <div className="p-4 flex-1 flex flex-col">
-                             <div className="flex justify-between items-start mb-2">
-                                 <h3 className="font-bold text-gray-900 line-clamp-2 leading-tight flex-1 mr-2 group-hover:text-blue-600 transition-colors">
-                                     {rec.title}
-                                 </h3>
-                                 <button onClick={(e) => openShare(e, rec)} className="text-gray-400 hover:text-blue-600 p-1 rounded-full hover:bg-gray-100">
-                                     <Share2 className="w-4 h-4" />
-                                 </button>
-                             </div>
-                             
-                             <div className="mt-auto space-y-3">
-                                 <div className="flex items-center text-xs text-gray-500">
-                                     <Calendar className="w-3 h-3 mr-1.5" />
-                                     {rec.date}
-                                     <span className="mx-2 text-gray-300">|</span>
-                                     <User className="w-3 h-3 mr-1.5 truncate max-w-[80px]" />
-                                     {rec.initiator.split(' ')[0]}
-                                 </div>
-                                 <div className="flex items-center justify-between">
-                                     <Badge status={rec.status} />
-                                     <span className="text-xs text-gray-400">{rec.size}</span>
-                                 </div>
-                             </div>
+                        <h3 className="text-lg font-bold text-gray-900 mb-1">会议室 {room.roomNumber}</h3>
+                        <p className="text-sm text-gray-500 mb-4">{room.name}</p>
+                        <div className="mt-auto px-3 py-1 bg-gray-100 rounded-full text-xs font-medium text-gray-600">
+                            {room.recordingCount} 个录像文件
                         </div>
                     </div>
                 ))}
             </div>
+        ) : (
+            <>
+                {viewMode === 'list' ? (
+                    <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+                        <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="bg-gray-50">
+                            <tr>
+                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">会议信息</th>
+                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">日期 & 时长</th>
+                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">参会人</th>
+                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">大小</th>
+                            <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                            <th scope="col" className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                            {filtered.map((rec) => (
+                            <tr 
+                                key={rec.id} 
+                                className="hover:bg-gray-50 transition-colors group cursor-pointer"
+                                onClick={() => rec.status === 'Completed' ? onSelectRecording(rec) : null}
+                            >
+                                <td className="px-6 py-4 whitespace-nowrap">
+                                <div className="flex items-center">
+                                    <div className="flex-shrink-0 h-10 w-16 relative rounded bg-gray-200 overflow-hidden border border-gray-300">
+                                        {rec.thumbnail ? (
+                                            <img src={rec.thumbnail} alt="" className="h-full w-full object-cover" />
+                                        ) : (
+                                            <div className="flex items-center justify-center h-full w-full bg-gray-100">
+                                                <Video className="w-4 h-4 text-gray-400" />
+                                            </div>
+                                        )}
+                                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 flex items-center justify-center transition-all">
+                                            <Play className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 drop-shadow-md" fill="currentColor" />
+                                        </div>
+                                    </div>
+                                    <div className="ml-4">
+                                    <div className="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors">{rec.title}</div>
+                                    <div className="text-xs text-gray-500">ID: {rec.id}</div>
+                                    </div>
+                                </div>
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap">
+                                <div className="text-sm text-gray-900">{rec.date}</div>
+                                <div className="text-xs text-gray-500 flex items-center mt-1">
+                                    <Clock className="w-3 h-3 mr-1" /> {rec.duration}
+                                </div>
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap">
+                                <div className="flex -space-x-2 overflow-hidden">
+                                    {rec.participants.slice(0, 3).map((p, i) => (
+                                        <div key={i} className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-blue-100 flex items-center justify-center overflow-hidden">
+                                            {p.avatar ? <img src={p.avatar} className="w-full h-full object-cover"/> : <span className="text-[10px] font-bold text-blue-600">{p.name.charAt(0)}</span>}
+                                        </div>
+                                    ))}
+                                    {rec.participants.length > 3 && (
+                                        <div className="inline-block h-6 w-6 rounded-full ring-2 ring-white bg-gray-100 flex items-center justify-center text-xs font-medium text-gray-500">
+                                            +{rec.participants.length - 3}
+                                        </div>
+                                    )}
+                                </div>
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {rec.size}
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap">
+                                <Badge status={rec.status} />
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                <button onClick={(e) => openShare(e, rec)} className="text-gray-400 hover:text-blue-600 mx-2" title="分享"><Share2 className="w-4 h-4" /></button>
+                                <button className="text-gray-400 hover:text-red-600 mx-2" title="删除"><Trash2 className="w-4 h-4" /></button>
+                                <button className="text-gray-400 hover:text-gray-800 mx-2"><MoreVertical className="w-4 h-4" /></button>
+                                </td>
+                            </tr>
+                            ))}
+                        </tbody>
+                        </table>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        {filtered.map((rec) => (
+                            <div 
+                                key={rec.id} 
+                                className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-all cursor-pointer group flex flex-col"
+                                onClick={() => rec.status === 'Completed' ? onSelectRecording(rec) : null}
+                            >
+                                {/* Thumbnail */}
+                                <div className="aspect-video bg-gray-200 relative overflow-hidden">
+                                    {rec.thumbnail ? (
+                                        <img src={rec.thumbnail} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                    ) : (
+                                        <div className="w-full h-full flex items-center justify-center bg-gray-100"><Video className="w-10 h-10 text-gray-400"/></div>
+                                    )}
+                                    <div className="absolute top-2 right-2 px-2 py-0.5 bg-black/60 text-white text-xs rounded backdrop-blur-sm">
+                                        {rec.duration}
+                                    </div>
+                                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                                        <Play className="w-10 h-10 text-white opacity-0 group-hover:opacity-100 drop-shadow-xl transition-opacity transform scale-90 group-hover:scale-100" fill="currentColor" />
+                                    </div>
+                                </div>
+                                
+                                {/* Content */}
+                                <div className="p-4 flex-1 flex flex-col">
+                                    <div className="flex justify-between items-start mb-2">
+                                        <h3 className="font-bold text-gray-900 line-clamp-2 leading-tight flex-1 mr-2 group-hover:text-blue-600 transition-colors">
+                                            {rec.title}
+                                        </h3>
+                                        <button onClick={(e) => openShare(e, rec)} className="text-gray-400 hover:text-blue-600 p-1 rounded-full hover:bg-gray-100">
+                                            <Share2 className="w-4 h-4" />
+                                        </button>
+                                    </div>
+                                    
+                                    <div className="mt-auto space-y-3">
+                                        <div className="flex items-center text-xs text-gray-500">
+                                            <Calendar className="w-3 h-3 mr-1.5" />
+                                            {rec.date}
+                                            <span className="mx-2 text-gray-300">|</span>
+                                            <User className="w-3 h-3 mr-1.5 truncate max-w-[80px]" />
+                                            {rec.initiator.split(' ')[0]}
+                                        </div>
+                                        <div className="flex items-center justify-between">
+                                            <Badge status={rec.status} />
+                                            <span className="text-xs text-gray-400">{rec.size}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </>
         )}
       </div>
     </div>
@@ -732,6 +729,24 @@ const RecordingsList = ({ onSelectRecording }: { onSelectRecording: (rec: Record
 };
 
 const RecordingSearchView = ({ onSelectRecording }: { onSelectRecording: (rec: Recording) => void }) => {
+    const [recordings, setRecordings] = useState<Recording[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchRecordings = async () => {
+            try {
+                const res = await fetch('/api/recordings');
+                const data = await res.json();
+                setRecordings(data);
+            } catch (error) {
+                console.error("Error fetching recordings for search:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchRecordings();
+    }, []);
+
     return (
         <div className="flex-1 flex flex-col overflow-hidden bg-gray-50 h-full animate-fade-in">
              <div className="p-8 pb-4">
@@ -796,7 +811,7 @@ const RecordingSearchView = ({ onSelectRecording }: { onSelectRecording: (rec: R
                  
                  <h3 className="text-sm font-bold text-gray-700 mb-4">热门推荐</h3>
                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                     {MOCK_RECORDINGS.slice(0, 3).map(rec => (
+                     {recordings.slice(0, 3).map(rec => (
                          <div key={rec.id} onClick={() => onSelectRecording(rec)} className="flex bg-white p-3 rounded-lg border border-gray-200 cursor-pointer hover:shadow-md transition-shadow">
                              <div className="w-24 h-16 bg-gray-200 rounded overflow-hidden mr-3 shrink-0">
                                  {rec.thumbnail && <img src={rec.thumbnail} className="w-full h-full object-cover" />}
@@ -814,49 +829,88 @@ const RecordingSearchView = ({ onSelectRecording }: { onSelectRecording: (rec: R
 };
 
 const MyUploadsView = () => {
+    const [isUploadOpen, setIsUploadOpen] = useState(false);
+    const [uploads, setUploads] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchUploads = async () => {
+            try {
+                const res = await fetch('/api/uploads');
+                const data = await res.json();
+                setUploads(data);
+            } catch (error) {
+                console.error("Error fetching uploads:", error);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchUploads();
+    }, []);
+
     return (
         <div className="flex-1 flex flex-col overflow-hidden bg-gray-50 h-full animate-fade-in">
-             <div className="p-8 pb-4">
-                <h1 className="text-2xl font-bold text-gray-900 mb-2">我的上传</h1>
-                <p className="text-gray-500">查看及管理您上传的本地录像文件。</p>
+             <UploadModal isOpen={isUploadOpen} onClose={() => setIsUploadOpen(false)} />
+             <div className="p-8 pb-4 flex justify-between items-end">
+                <div>
+                    <h1 className="text-2xl font-bold text-gray-900 mb-2">我的上传</h1>
+                    <p className="text-gray-500">查看及管理您上传的本地录像文件。</p>
+                </div>
+                <button 
+                    onClick={() => setIsUploadOpen(true)}
+                    className="flex items-center px-6 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-bold hover:bg-blue-700 shadow-md transition-all hover:scale-105"
+                >
+                   <UploadCloud className="w-5 h-5 mr-2" /> 上传本地录像
+                </button>
              </div>
              
              <div className="flex-1 overflow-auto px-8 pb-8">
                  <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-                     <table className="min-w-full divide-y divide-gray-200">
-                         <thead className="bg-gray-50">
-                             <tr>
-                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">文件名</th>
-                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">上传时间</th>
-                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">大小</th>
-                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">处理进度</th>
-                                 <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">操作</th>
-                             </tr>
-                         </thead>
-                         <tbody className="divide-y divide-gray-200">
-                             {[1, 2, 3].map((i) => (
-                                 <tr key={i} className="hover:bg-gray-50">
-                                     <td className="px-6 py-4 text-sm font-medium text-gray-900 flex items-center">
-                                         <Video className="w-4 h-4 text-gray-400 mr-3" />
-                                         本地会议记录_2023102{i}.mp4
-                                     </td>
-                                     <td className="px-6 py-4 text-sm text-gray-500">2023-10-2{i} 14:30</td>
-                                     <td className="px-6 py-4 text-sm text-gray-500">{150 * i} MB</td>
-                                     <td className="px-6 py-4 text-sm">
-                                         {i === 1 ? (
-                                             <span className="flex items-center text-blue-600"><RefreshCw className="w-3 h-3 mr-1 animate-spin" /> 转写中 45%</span>
-                                         ) : (
-                                             <span className="flex items-center text-green-600"><CheckSquare className="w-3 h-3 mr-1" /> 已完成</span>
-                                         )}
-                                     </td>
-                                     <td className="px-6 py-4 text-right text-sm font-medium">
-                                         <button className="text-blue-600 hover:text-blue-900 mr-3">详情</button>
-                                         <button className="text-red-600 hover:text-red-900">删除</button>
-                                     </td>
+                     {loading ? (
+                         <div className="p-12 flex flex-col items-center justify-center">
+                             <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mb-4" />
+                             <p className="text-gray-500">正在加载上传记录...</p>
+                         </div>
+                     ) : (
+                         <table className="min-w-full divide-y divide-gray-200">
+                             <thead className="bg-gray-50">
+                                 <tr>
+                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">文件名</th>
+                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">上传时间</th>
+                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">大小</th>
+                                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">处理进度</th>
+                                     <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">操作</th>
                                  </tr>
-                             ))}
-                         </tbody>
-                     </table>
+                             </thead>
+                             <tbody className="divide-y divide-gray-200">
+                                 {uploads.length > 0 ? uploads.map((up) => (
+                                     <tr key={up.id} className="hover:bg-gray-50">
+                                         <td className="px-6 py-4 text-sm font-medium text-gray-900 flex items-center">
+                                             <Video className="w-4 h-4 text-gray-400 mr-3" />
+                                             {up.name}
+                                         </td>
+                                         <td className="px-6 py-4 text-sm text-gray-500">{up.date}</td>
+                                         <td className="px-6 py-4 text-sm text-gray-500">{up.size}</td>
+                                         <td className="px-6 py-4 text-sm">
+                                             {up.status === 'Processing' ? (
+                                                 <span className="flex items-center text-blue-600"><RefreshCw className="w-3 h-3 mr-1 animate-spin" /> 转写中 {up.progress}%</span>
+                                             ) : (
+                                                 <span className="flex items-center text-green-600"><CheckSquare className="w-3 h-3 mr-1" /> 已完成</span>
+                                             )}
+                                         </td>
+                                         <td className="px-6 py-4 text-right text-sm font-medium">
+                                             <button className="text-blue-600 hover:text-blue-900 mr-3">详情</button>
+                                             <button className="text-red-600 hover:text-red-900">删除</button>
+                                         </td>
+                                     </tr>
+                                 )) : (
+                                     <tr>
+                                         <td colSpan={5} className="px-6 py-12 text-center text-gray-500">暂无上传记录</td>
+                                     </tr>
+                                 )}
+                             </tbody>
+                         </table>
+                     )}
                  </div>
              </div>
         </div>
@@ -1413,32 +1467,14 @@ const PlayerView = ({ recording, onBack }: { recording: Recording, onBack: () =>
 
 // New Sidebar Component for AVCON style
 const Sidebar = ({ currentView, onChangeView }: { currentView: string, onChangeView: (view: any) => void }) => {
-    // State to toggle the "录播管理" (Recording Management) menu
-    const [isRecordingMenuOpen, setIsRecordingMenuOpen] = useState(true);
-
-    const MenuItem = ({ icon: Icon, label, hasSubMenu, isOpen, active, onClick }: any) => (
+    const MenuItem = ({ icon: Icon, label, active, onClick }: any) => (
         <div 
-            className={`px-6 py-3 cursor-pointer flex items-center justify-between transition-colors
+            className={`px-6 py-4 cursor-pointer flex items-center transition-colors
                 ${active ? 'bg-[#1890ff] text-white' : 'text-gray-300 hover:text-white hover:bg-black/20'}`}
             onClick={onClick}
         >
-            <div className="flex items-center">
-                <Icon className="w-4 h-4 mr-3" />
-                <span className="text-sm tracking-wide">{label}</span>
-            </div>
-            {hasSubMenu && (
-                <ChevronDown className={`w-3 h-3 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-            )}
-        </div>
-    );
-
-    const SubMenuItem = ({ label, active, onClick }: any) => (
-        <div 
-            className={`pl-14 pr-6 py-2.5 text-xs cursor-pointer transition-colors
-            ${active ? 'text-[#1890ff] bg-black/10 font-medium' : 'text-gray-400 hover:text-white hover:bg-black/10'}`}
-            onClick={onClick}
-        >
-            {label}
+            <Icon className="w-5 h-5 mr-3" />
+            <span className="text-sm tracking-wide font-medium">{label}</span>
         </div>
     );
 
@@ -1446,62 +1482,35 @@ const Sidebar = ({ currentView, onChangeView }: { currentView: string, onChangeV
         <div className="w-64 bg-[#001529] flex flex-col h-full shrink-0 font-sans shadow-xl z-20">
             {/* Logo Area */}
             <div className="h-16 flex items-center pl-6 border-b border-gray-700/50 bg-[#002140] shadow-sm">
-                 <h1 className="text-white font-bold text-lg tracking-wider">AVCON管理系统</h1>
+                 <h1 className="text-white font-bold text-lg tracking-wider">录像管理系统</h1>
             </div>
 
             {/* Menu List */}
-            <div className="flex-1 overflow-y-auto py-2 custom-scrollbar">
-                <MenuItem icon={Users} label="部门用户" />
-                <MenuItem icon={Globe} label="区域管理" />
-                <MenuItem icon={Server} label="设备管理" />
-                <MenuItem icon={UserPlus} label="角色管理" />
-                <MenuItem icon={Tv} label="电视墙管理" />
-                <MenuItem icon={Play} label="频道查看" />
-                <MenuItem icon={Video} label="自动录像" />
-                <MenuItem icon={Activity} label="灾情速递" />
-                <MenuItem icon={Radio} label="推送设备" />
-                <MenuItem icon={Monitor} label="会议管理" />
-                
-                <MenuItem icon={MapPin} label="地图" hasSubMenu />
-                <MenuItem icon={Shield} label="授权管控" />
-
-                {/* Main Functional Menu: Recording Management */}
+            <div className="flex-1 overflow-y-auto py-4 custom-scrollbar">
                 <MenuItem 
-                    icon={Film} 
-                    label="录播管理" 
-                    hasSubMenu 
-                    isOpen={isRecordingMenuOpen} 
-                    onClick={() => setIsRecordingMenuOpen(!isRecordingMenuOpen)}
+                    icon={Video} 
+                    label="录像管理" 
+                    active={currentView === 'list' || currentView === 'player'} 
+                    onClick={() => onChangeView('list')} 
                 />
-                
-                {/* Sub Menu for Recording Management */}
-                {isRecordingMenuOpen && (
-                    <div className="bg-[#000c17] py-1 transition-all">
-                        <SubMenuItem 
-                            label="录像管理" 
-                            active={currentView === 'list' || currentView === 'player'} 
-                            onClick={() => onChangeView('list')} 
-                        />
-                        <SubMenuItem 
-                            label="录像搜索" 
-                            active={currentView === 'search'} 
-                            onClick={() => onChangeView('search')} 
-                        />
-                        <SubMenuItem 
-                            label="我的上传" 
-                            active={currentView === 'uploads'} 
-                            onClick={() => onChangeView('uploads')} 
-                        />
-                        <SubMenuItem 
-                            label="录像设置" 
-                            active={currentView === 'settings'} 
-                            onClick={() => onChangeView('settings')} 
-                        />
-                    </div>
-                )}
-
-                <MenuItem icon={BrainCircuit} label="人工智能" hasSubMenu />
-                <MenuItem icon={FileCode} label="日志管理" hasSubMenu />
+                <MenuItem 
+                    icon={Search} 
+                    label="录像搜索" 
+                    active={currentView === 'search'} 
+                    onClick={() => onChangeView('search')} 
+                />
+                <MenuItem 
+                    icon={UploadCloud} 
+                    label="我的上传" 
+                    active={currentView === 'uploads'} 
+                    onClick={() => onChangeView('uploads')} 
+                />
+                <MenuItem 
+                    icon={Settings} 
+                    label="录像设置" 
+                    active={currentView === 'settings'} 
+                    onClick={() => onChangeView('settings')} 
+                />
             </div>
         </div>
     );
@@ -1544,7 +1553,7 @@ const App = () => {
         {currentView !== 'player' && (
           <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8 shadow-sm z-10 shrink-0">
             <div className="flex items-center text-gray-500 text-sm">
-               <span className="hover:text-blue-600 cursor-pointer">录播管理</span>
+               <span className="hover:text-blue-600 cursor-pointer">录像管理系统</span>
                <ChevronRight className="w-4 h-4 mx-2 text-gray-400" />
                <span className="text-gray-900 font-medium">{getPageTitle()}</span>
             </div>
@@ -1553,15 +1562,6 @@ const App = () => {
                     <Bell className="w-5 h-5" />
                     <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
                 </button>
-                <div className="flex items-center space-x-3 pl-5 border-l border-gray-200">
-                    <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs">
-                        Admin
-                    </div>
-                    <div className="text-sm">
-                        <div className="font-medium text-gray-900">管理员</div>
-                        <div className="text-xs text-gray-500">IT 部门</div>
-                    </div>
-                </div>
             </div>
           </header>
         )}
